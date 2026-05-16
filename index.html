@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LibCat Smart Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #0f1627;
+  --bg-card: #111827;
+  --bg-card2: #141d2e;
+  --accent-cyan: #00d4ff;
+  --accent-gold: #ffd700;
+  --accent-green: #00ff9d;
+  --accent-purple: #a855f7;
+  --accent-orange: #ff6b35;
+  --accent-red: #ff4757;
+  --text-primary: #e8f4f8;
+  --text-secondary: #94a3b8;
+  --text-dim: #4a5568;
+  --border: #1e3a5f;
+  --border-glow: #00d4ff33;
+  --input-bg: #0d1526;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: 
+    radial-gradient(ellipse at 20% 20%, #00d4ff08 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, #a855f708 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, #0f1627 0%, #0a0e1a 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#loginScreen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  flex-direction: column;
+}
+
+#loginScreen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse at 30% 30%, #00d4ff12 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 70%, #a855f712 0%, transparent 50%);
+}
+
+.login-box {
+  background: var(--bg-card);
+  border: 1px solid var(--accent-cyan);
+  border-radius: 16px;
+  padding: 50px 45px;
+  width: 420px;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 0 60px #00d4ff22, 0 0 120px #00d4ff0a;
+  animation: loginAppear 0.6s ease;
+}
+
+@keyframes loginAppear {
+  from { opacity: 0; transform: translateY(30px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.login-icon { font-size: 52px; margin-bottom: 12px; filter: drop-shadow(0 0 12px #00d4ff); }
+
+.login-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  letter-spacing: 1px;
+  text-shadow: 0 0 20px #00d4ff88;
+  margin-bottom: 6px;
+}
+
+.login-subtitle {
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 35px;
+}
+
+.login-input-wrap { position: relative; margin-bottom: 20px; }
+
+.login-input-wrap input {
+  width: 100%;
+  padding: 14px 20px 14px 46px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: 'Fira Code', monospace;
+  font-size: 15px;
+  letter-spacing: 3px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  outline: none;
+}
+
+.login-input-wrap input:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 15px #00d4ff33;
+}
+
+.login-input-wrap .lock-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent-cyan);
+  font-size: 16px;
+}
+
+.login-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #00d4ff, #0066cc);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-top: 5px;
+}
+
+.login-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px #00d4ff55; }
+.login-error { color: var(--accent-red); font-size: 12px; margin-top: 12px; min-height: 18px; }
+
+#mainApp { display: none; position: relative; z-index: 1; }
+
+.app-header {
+  background: linear-gradient(90deg, #0a0e1a, #0f1627, #0a0e1a);
+  border-bottom: 1px solid var(--accent-cyan);
+  padding: 16px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 30px #00d4ff22;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-brand h1 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  text-shadow: 0 0 20px #00d4ff66;
+  letter-spacing: 1px;
+}
+
+.header-brand p {
+  font-size: 10px;
+  color: var(--accent-gold);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.header-actions { display: flex; gap: 12px; align-items: center; }
+
+.btn-header {
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: all 0.3s;
+  border: 1px solid;
+}
+
+.btn-change-pwd { background: transparent; border-color: var(--accent-gold); color: var(--accent-gold); }
+.btn-change-pwd:hover { background: var(--accent-gold); color: #000; }
+.btn-logout { background: transparent; border-color: var(--accent-red); color: var(--accent-red); }
+.btn-logout:hover { background: var(--accent-red); color: white; }
+
+.tab-nav {
+  display: flex;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 0 30px;
+}
+
+.tab-btn {
+  padding: 14px 28px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.3s;
+  text-transform: uppercase;
+}
+
+.tab-btn:hover { color: var(--accent-cyan); }
+.tab-btn.active { color: var(--accent-cyan); border-bottom-color: var(--accent-cyan); }
+
+.tab-content { display: none; padding: 30px; }
+.tab-content.active { display: block; }
+
+.section-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.section-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+}
+
+.section-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  letter-spacing: 1px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.part-badge {
+  background: var(--accent-cyan);
+  color: #000;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.upload-zone {
+  border: 2px dashed var(--accent-cyan);
+  border-radius: 10px;
+  padding: 40px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  background: #00d4ff05;
+}
+
+.upload-zone:hover { background: #00d4ff10; box-shadow: 0 0 20px #00d4ff22; }
+.upload-zone.drag-over { background: #00d4ff15; border-color: var(--accent-green); }
+.upload-zone .upload-icon { font-size: 48px; margin-bottom: 12px; }
+.upload-zone p { color: var(--text-secondary); font-size: 13px; font-weight: 500; }
+.upload-zone strong { color: var(--accent-cyan); }
+
+.file-info {
+  margin-top: 12px;
+  padding: 10px 16px;
+  background: var(--input-bg);
+  border: 1px solid var(--accent-green);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--accent-green);
+  display: none;
+  font-family: 'Fira Code', monospace;
+}
+
+.inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.input-group { display: flex; flex-direction: column; gap: 6px; }
+
+.input-group label {
+  font-size: 11px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  color: var(--accent-gold);
+  letter-spacing: 0.5px;
+}
+
+.input-group input, .input-group select {
+  padding: 10px 14px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-family: 'Fira Code', monospace;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.input-group input:focus, .input-group select:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 10px #00d4ff22;
+}
+
+.input-group input::placeholder { color: var(--text-dim); font-size: 11px; }
+
+.tag-note {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-family: 'Fira Code', monospace;
+  margin-top: 4px;
+}
+
+.radio-group { display: flex; gap: 20px; flex-wrap: wrap; }
+
+.radio-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  flex: 1;
+  min-width: 150px;
+}
+
+.radio-item:hover { border-color: var(--accent-cyan); }
+.radio-item.selected { border-color: var(--accent-cyan); background: #00d4ff15; }
+.radio-item input[type="radio"] { accent-color: var(--accent-cyan); width: 16px; height: 16px; }
+
+.radio-item .tag-code {
+  font-family: 'Fira Code', monospace;
+  font-size: 13px;
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+.radio-item .tag-desc { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+
+.call-num-note {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: #00d4ff08;
+  border: 1px solid var(--border-glow);
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.process-btn-wrap { text-align: center; margin: 30px 0; }
+
+.btn-process {
+  padding: 18px 60px;
+  background: linear-gradient(135deg, #00d4ff, #0066cc, #a855f7);
+  border: none;
+  border-radius: 50px;
+  color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+  box-shadow: 0 4px 30px #00d4ff44;
+}
+
+.btn-process:hover { transform: translateY(-3px); box-shadow: 0 10px 40px #00d4ff66; }
+
+.btn-process::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(255,255,255,0.15), transparent);
+  transform: rotate(45deg) translateX(-100%);
+  transition: transform 0.6s;
+}
+
+.btn-process:hover::before { transform: rotate(45deg) translateX(100%); }
+
+.dashboard {
+  display: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.dash-box {
+  border-radius: 12px;
+  padding: 22px 18px;
+  text-align: center;
+  border: 1px solid;
+  position: relative;
+  overflow: hidden;
+}
+
+.dash-box::before {
+  content: '';
+  position: absolute;
+  bottom: -20px; right: -20px;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  opacity: 0.1;
+}
+
+.dash-box.box1 { background: #001a3a; border-color: var(--accent-cyan); }
+.dash-box.box1::before { background: var(--accent-cyan); }
+.dash-box.box2 { background: #1a1200; border-color: var(--accent-gold); }
+.dash-box.box2::before { background: var(--accent-gold); }
+.dash-box.box3 { background: #001a0f; border-color: var(--accent-green); }
+.dash-box.box3::before { background: var(--accent-green); }
+.dash-box.box4 { background: #1a0a1a; border-color: var(--accent-purple); }
+.dash-box.box4::before { background: var(--accent-purple); }
+
+.dash-num {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.dash-box.box1 .dash-num { color: var(--accent-cyan); text-shadow: 0 0 20px #00d4ff88; }
+.dash-box.box2 .dash-num { color: var(--accent-gold); text-shadow: 0 0 20px #ffd70088; }
+.dash-box.box3 .dash-num { color: var(--accent-green); text-shadow: 0 0 20px #00ff9d88; }
+.dash-box.box4 .dash-num { color: var(--accent-purple); text-shadow: 0 0 20px #a855f788; }
+
+.dash-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.download-btns {
+  display: none;
+  gap: 16px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.btn-download {
+  padding: 14px 40px;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-dl-marc { background: linear-gradient(135deg, #00d4ff, #0077aa); color: white; box-shadow: 0 4px 20px #00d4ff44; }
+.btn-dl-marc:hover { transform: translateY(-2px); box-shadow: 0 8px 30px #00d4ff66; }
+.btn-dl-csv { background: linear-gradient(135deg, #00ff9d, #009955); color: #001a0f; box-shadow: 0 4px 20px #00ff9d44; }
+.btn-dl-csv:hover { transform: translateY(-2px); box-shadow: 0 8px 30px #00ff9d66; }
+
+.preview-section { display: none; }
+
+.preview-tabs { display: flex; gap: 4px; margin-bottom: 0; }
+
+.prev-tab-btn {
+  padding: 8px 20px;
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.prev-tab-btn.active { background: var(--bg-card); color: var(--accent-cyan); border-color: var(--accent-cyan); }
+
+.preview-box {
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 0 8px 8px 8px;
+  padding: 20px;
+  max-height: 400px;
+  overflow-y: auto;
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.preview-box::-webkit-scrollbar { width: 6px; }
+.preview-box::-webkit-scrollbar-track { background: var(--bg-primary); }
+.preview-box::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 3px; }
+
+.marc-line { margin-bottom: 2px; }
+.marc-tag { color: var(--accent-cyan); }
+.marc-sub { color: var(--accent-gold); }
+
+.util-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+.util-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+.util-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.util-card.card-barcode::before { background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent); }
+.util-card.card-callnum::before { background: linear-gradient(90deg, transparent, var(--accent-gold), transparent); }
+.util-card.card-edition::before { background: linear-gradient(90deg, transparent, var(--accent-purple), transparent); }
+.util-card.card-physdesc::before { background: linear-gradient(90deg, transparent, var(--accent-orange), transparent); }
+
+.util-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  margin-bottom: 5px;
+}
+
+.util-card.card-barcode .util-title { color: var(--accent-cyan); }
+.util-card.card-callnum .util-title { color: var(--accent-gold); }
+.util-card.card-edition .util-title { color: var(--accent-purple); }
+.util-card.card-physdesc .util-title { color: var(--accent-orange); }
+
+.util-desc { font-size: 11px; color: var(--text-secondary); margin-bottom: 16px; font-weight: 500; }
+
+.util-upload-zone {
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-bottom: 12px;
+}
+
+.util-card.card-barcode .util-upload-zone:hover { border-color: var(--accent-cyan); background: #00d4ff08; }
+.util-card.card-callnum .util-upload-zone:hover { border-color: var(--accent-gold); background: #ffd70008; }
+.util-card.card-edition .util-upload-zone:hover { border-color: var(--accent-purple); background: #a855f708; }
+.util-card.card-physdesc .util-upload-zone:hover { border-color: var(--accent-orange); background: #ff6b3508; }
+
+.util-upload-zone p { font-size: 11px; color: var(--text-dim); font-weight: 500; }
+
+.util-file-info {
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  font-family: 'Fira Code', monospace;
+  display: none;
+}
+
+.util-card.card-barcode .util-file-info { background: #001a3a; color: var(--accent-cyan); border: 1px solid var(--accent-cyan); }
+.util-card.card-callnum .util-file-info { background: #1a1200; color: var(--accent-gold); border: 1px solid var(--accent-gold); }
+.util-card.card-edition .util-file-info { background: #1a0a1a; color: var(--accent-purple); border: 1px solid var(--accent-purple); }
+.util-card.card-physdesc .util-file-info { background: #1a0e00; color: var(--accent-orange); border: 1px solid var(--accent-orange); }
+
+.btn-util {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-bottom: 8px;
+}
+
+.btn-util:hover { transform: translateY(-1px); }
+.btn-util.cyan { background: linear-gradient(135deg, #00d4ff, #0077aa); color: white; }
+.btn-util.gold { background: linear-gradient(135deg, #ffd700, #cc9900); color: #000; }
+.btn-util.purple { background: linear-gradient(135deg, #a855f7, #6d28d9); color: white; }
+.btn-util.orange { background: linear-gradient(135deg, #ff6b35, #cc4400); color: white; }
+
+.util-preview {
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  max-height: 200px;
+  overflow-y: auto;
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  line-height: 1.6;
+  display: none;
+  margin-top: 8px;
+}
+
+.util-preview::-webkit-scrollbar { width: 4px; }
+.util-preview::-webkit-scrollbar-thumb { background: var(--text-dim); border-radius: 2px; }
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: #00000088;
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  display: none;
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal-box {
+  background: var(--bg-card);
+  border: 1px solid var(--accent-cyan);
+  border-radius: 12px;
+  padding: 35px;
+  width: 400px;
+  box-shadow: 0 0 40px #00d4ff33;
+  animation: modalIn 0.3s ease;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.modal-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  margin-bottom: 20px;
+  letter-spacing: 0.5px;
+}
+
+.modal-input-wrap { position: relative; margin-bottom: 14px; }
+
+.modal-input-wrap input {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-family: 'Fira Code', monospace;
+  font-size: 13px;
+  letter-spacing: 2px;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.modal-input-wrap input:focus { border-color: var(--accent-cyan); }
+.modal-actions { display: flex; gap: 10px; margin-top: 5px; }
+.modal-msg { font-size: 12px; margin-top: 10px; min-height: 18px; font-weight: 600; }
+.modal-msg.success { color: var(--accent-green); }
+.modal-msg.error { color: var(--accent-red); }
+
+.btn-modal-save {
+  flex: 1;
+  padding: 10px;
+  background: linear-gradient(135deg, #00d4ff, #0066cc);
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-modal-save:hover { box-shadow: 0 4px 15px #00d4ff44; }
+
+.btn-modal-cancel {
+  padding: 10px 20px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-modal-cancel:hover { border-color: var(--accent-red); color: var(--accent-red); }
+
+.alert-bar {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 14px 22px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 9999;
+  display: none;
+  animation: alertIn 0.3s ease;
+  max-width: 350px;
+}
+
+@keyframes alertIn {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.alert-bar.success { background: #001a0f; border: 1px solid var(--accent-green); color: var(--accent-green); }
+.alert-bar.error { background: #1a0005; border: 1px solid var(--accent-red); color: var(--accent-red); }
+.alert-bar.info { background: #001a3a; border: 1px solid var(--accent-cyan); color: var(--accent-cyan); }
+
+.processing-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000000aa;
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 3000;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.processing-overlay.show { display: flex; }
+
+.spinner {
+  width: 60px; height: 60px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent-cyan);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.processing-text {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  letter-spacing: 2px;
+}
+
+.csv-table-wrap { overflow-x: auto; max-height: 250px; overflow-y: auto; }
+
+.csv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+}
+
+.csv-table th {
+  padding: 6px 10px;
+  background: var(--bg-card2);
+  color: var(--accent-cyan);
+  border: 1px solid var(--border);
+  text-align: left;
+  font-weight: 700;
+  letter-spacing: 1px;
+  position: sticky;
+  top: 0;
+}
+
+.csv-table td { padding: 5px 10px; border: 1px solid var(--border); color: var(--text-primary); }
+.csv-table tr:nth-child(even) td { background: #0d1526; }
+
+@media (max-width: 900px) {
+  .dashboard { grid-template-columns: repeat(2, 1fr); }
+  .util-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .dashboard { grid-template-columns: 1fr; }
+  .login-box { width: 90%; padding: 30px 20px; }
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-icon">🔐</div>
+    <div class="login-title">LibCat Smart Manager</div>
+    <div class="login-subtitle">Secure Access Required</div>
+    <div class="login-input-wrap">
+      <span class="lock-icon">🔒</span>
+      <input type="password" id="loginPwd" placeholder="Enter Password" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">🚀 LOGIN</button>
+    <div class="login-error" id="loginErr"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="changePwdModal">
+  <div class="modal-box">
+    <div class="modal-title">🔑 CHANGE PASSWORD</div>
+    <div class="modal-input-wrap">
+      <input type="password" id="curPwd" placeholder="Current Password" autocomplete="off">
+    </div>
+    <div class="modal-input-wrap">
+      <input type="password" id="newPwd" placeholder="New Password" autocomplete="off">
+    </div>
+    <div class="modal-input-wrap">
+      <input type="password" id="confPwd" placeholder="Confirm New Password" autocomplete="off">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-save" onclick="doChangePwd()">SAVE PASSWORD</button>
+      <button class="btn-modal-cancel" onclick="closeModal('changePwdModal')">Cancel</button>
+    </div>
+    <div class="modal-msg" id="pwdMsg"></div>
+  </div>
+</div>
+
+<div class="processing-overlay" id="processingOverlay">
+  <div class="spinner"></div>
+  <div class="processing-text">PROCESSING DATA...</div>
+</div>
+
+<div class="alert-bar" id="alertBar"></div>
+
+<div id="mainApp">
+  <header class="app-header">
+    <div class="header-brand">
+      <h1>📚 LibCat Smart Manager</h1>
+      <p>Smart Professional Bibliographic Data Conversion Tool</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-header btn-change-pwd" onclick="openModal('changePwdModal')">🔑 Change Password</button>
+      <button class="btn-header btn-logout" onclick="doLogout()">⏻ Logout</button>
+    </div>
+  </header>
+
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('converter',this)">⚙️ MARC Converter</button>
+    <button class="tab-btn" onclick="switchTab('utility',this)">🛠️ Utility Tools</button>
+  </nav>
+
+  <div id="tab-converter" class="tab-content active">
+    <div class="section-card">
+      <div class="section-title">
+        <span class="part-badge">PART 1</span>
+        📁 MARC FILE UPLOAD (.MRC / .MRK)
+      </div>
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('marcFileInput').click()"
+           ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragleave="handleDragLeave(event)">
+        <div class="upload-icon">📂</div>
+        <p><strong>Click to upload</strong> or drag & drop your MARC file here</p>
+        <p>Supported formats: <strong>.MRC</strong> | <strong>.MRK</strong></p>
+      </div>
+      <input type="file" id="marcFileInput" accept=".mrc,.mrk,.txt" style="display:none" onchange="handleFileSelect(event)">
+      <div class="file-info" id="fileInfo"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">
+        <span class="part-badge">PART 2</span>
+        📝 STATIC DATA — SAME FOR ALL RECORDS
+      </div>
+      <div class="inputs-grid">
+        <div class="input-group">
+          <label>942$b — Home Branch</label>
+          <input type="text" id="f942b" placeholder="e.g. IBS">
+          <div class="tag-note">=942 \\$b[value]</div>
+        </div>
+        <div class="input-group">
+          <label>942$c — Item Type</label>
+          <input type="text" id="f942c" placeholder="e.g. BK">
+          <div class="tag-note">=942 \\$c[value]</div>
+        </div>
+        <div class="input-group">
+          <label>952$y — Item Type</label>
+          <input type="text" id="f952y" placeholder="e.g. BK">
+          <div class="tag-note">=952 \\$y[value]</div>
+        </div>
+        <div class="input-group">
+          <label>952$a — Home Library</label>
+          <input type="text" id="f952a" placeholder="e.g. IBS">
+          <div class="tag-note">=952 \\$a[value]</div>
+        </div>
+        <div class="input-group">
+          <label>952$b — Holding Library</label>
+          <input type="text" id="f952b" placeholder="e.g. IBS">
+          <div class="tag-note">=952 \\$b[value]</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">
+        <span class="part-badge">PART 4</span>
+        🔢 CALL NUMBER SELECTION → 952$o
+      </div>
+      <div class="radio-group" id="callNumRadio">
+        <label class="radio-item selected">
+          <input type="radio" name="callNum" value="050" checked onchange="updateCallNumSel(this)">
+          <div>
+            <div class="tag-code">050$a,$b</div>
+            <div class="tag-desc">LC Call Number</div>
+          </div>
+        </label>
+        <label class="radio-item">
+          <input type="radio" name="callNum" value="060" onchange="updateCallNumSel(this)">
+          <div>
+            <div class="tag-code">060$a,$b</div>
+            <div class="tag-desc">NLM Call Number</div>
+          </div>
+        </label>
+        <label class="radio-item">
+          <input type="radio" name="callNum" value="082" onchange="updateCallNumSel(this)">
+          <div>
+            <div class="tag-code">082$a</div>
+            <div class="tag-desc">DDC Call Number</div>
+          </div>
+        </label>
+      </div>
+      <div class="call-num-note">
+        ℹ️ Selected call number will be merged into <strong>952$o</strong>. 
+        For 050/060: <code>$a + " " + $b</code> → merged. For 082: <code>$a</code> only.
+      </div>
+    </div>
+
+    <div class="process-btn-wrap">
+      <button class="btn-process" onclick="processMARC()">⚡ PROCESS & CONVERT DATA ⚡</button>
+    </div>
+
+    <div class="dashboard" id="dashboard">
+      <div class="dash-box box1">
+        <div class="dash-num" id="d-total">0</div>
+        <div class="dash-label">Total Records in File</div>
+      </div>
+      <div class="dash-box box2">
+        <div class="dash-num" id="d-dups">0</div>
+        <div class="dash-label">Duplicate Records Found</div>
+      </div>
+      <div class="dash-box box3">
+        <div class="dash-num" id="d-merged">0</div>
+        <div class="dash-label">Records Merged</div>
+      </div>
+      <div class="dash-box box4">
+        <div class="dash-num" id="d-952">0</div>
+        <div class="dash-label">952 Tags Created</div>
+      </div>
+    </div>
+
+    <div class="download-btns" id="downloadBtns" style="display:none; flex-wrap:wrap;">
+      <button class="btn-download btn-dl-marc" onclick="downloadMARC()">📥 Download MARC File</button>
+      <button class="btn-download btn-dl-csv" onclick="downloadCSV()">📊 Download Excel/CSV File</button>
+    </div>
+
+    <div class="preview-section" id="previewSection">
+      <div class="section-card">
+        <div class="section-title">👁️ OUTPUT PREVIEW</div>
+        <div class="preview-tabs">
+          <button class="prev-tab-btn active" onclick="switchPreviewTab('marc',this)">📄 MARC Preview</button>
+          <button class="prev-tab-btn" onclick="switchPreviewTab('excel',this)">📊 Excel/CSV Preview</button>
+        </div>
+        <div id="marcPreviewBox" class="preview-box"></div>
+        <div id="excelPreviewBox" class="preview-box" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-utility" class="tab-content">
+    <div class="util-grid">
+
+      <!-- BARCODE CONVERTER -->
+      <div class="util-card card-barcode">
+        <div class="util-title">🔢 BARCODE → 8 DIGITS</div>
+        <div class="util-desc">Convert barcodes to 8-digit format with leading zeros → 952$p</div>
+        <div class="util-upload-zone" onclick="document.getElementById('barcodeFile').click()">
+          <p>📂 Click to upload Barcode CSV/Excel</p>
+          <p>One barcode per row</p>
+        </div>
+        <input type="file" id="barcodeFile" accept=".csv,.txt,.xlsx,.xls" style="display:none" onchange="loadBarcodeFile(event)">
+        <div class="util-file-info" id="barcodeFileInfo"></div>
+        <button class="btn-util cyan" onclick="convertBarcodes()">⚡ Convert Barcodes</button>
+        <button class="btn-util cyan" id="dlBarcodeBtn" style="display:none" onclick="downloadBarcodeResult()">📥 Download CSV</button>
+        <div class="util-preview" id="barcodePreview"></div>
+      </div>
+
+      <!-- CALL NUMBER MERGER -->
+      <div class="util-card card-callnum">
+        <div class="util-title">🔗 CALL NUMBER MERGER</div>
+        <div class="util-desc">Merge 050$a,$b / 060$a,$b / 082$a into 952$o column</div>
+        <div class="util-upload-zone" onclick="document.getElementById('callnumFile').click()">
+          <p>📂 Click to upload Call Number CSV</p>
+          <p>Columns: tag, a_field, b_field (optional)</p>
+        </div>
+        <input type="file" id="callnumFile" accept=".csv,.txt,.xlsx,.xls" style="display:none" onchange="loadCallnumFile(event)">
+        <div class="util-file-info" id="callnumFileInfo"></div>
+        <div class="input-group" style="margin-bottom:10px;">
+          <label style="color:var(--accent-gold); font-size:11px; font-weight:700;">Select Tag Type:</label>
+          <select id="callnumTagType" style="background:var(--input-bg);border:1px solid var(--border);color:var(--text-primary);padding:8px;border-radius:6px;outline:none;font-family:'Fira Code',monospace;">
+            <option value="050">050$a,$b → LC</option>
+            <option value="060">060$a,$b → NLM</option>
+            <option value="082">082$a → DDC</option>
+          </select>
+        </div>
+        <button class="btn-util gold" onclick="mergeCallNumbers()">⚡ Merge Call Numbers</button>
+        <button class="btn-util gold" id="dlCallnumBtn" style="display:none" onclick="downloadCallnumResult()">📥 Download CSV</button>
+        <div class="util-preview" id="callnumPreview"></div>
+      </div>
+
+      <!-- EDITION FORMATTER -->
+      <div class="util-card card-edition">
+        <div class="util-title">📖 EDITION FORMATTER</div>
+        <div class="util-desc">Normalize edition strings to standard format (2nd ed., 3rd ed., etc.)</div>
+        <div class="util-upload-zone" onclick="document.getElementById('editionFile').click()">
+          <p>📂 Click to upload Edition CSV</p>
+          <p>One edition string per row</p>
+        </div>
+        <input type="file" id="editionFile" accept=".csv,.txt,.xlsx,.xls" style="display:none" onchange="loadEditionFile(event)">
+        <div class="util-file-info" id="editionFileInfo"></div>
+        <button class="btn-util purple" onclick="formatEditions()">⚡ Format Editions</button>
+        <button class="btn-util purple" id="dlEditionBtn" style="display:none" onclick="downloadEditionResult()">📥 Download CSV</button>
+        <div class="util-preview" id="editionPreview"></div>
+      </div>
+
+      <!-- PHYSICAL DESCRIPTION FORMATTER -->
+      <div class="util-card card-physdesc">
+        <div class="util-title">📐 PHYSICAL DESCRIPTION</div>
+        <div class="util-desc">Format 300$a data per AACR-II standard (e.g. xxvii, 734 p. :)</div>
+        <div class="util-upload-zone" onclick="document.getElementById('physdescFile').click()">
+          <p>📂 Click to upload Physical Desc. CSV</p>
+          <p>One entry per row</p>
+        </div>
+        <input type="file" id="physdescFile" accept=".csv,.txt,.xlsx,.xls" style="display:none" onchange="loadPhysdescFile(event)">
+        <div class="util-file-info" id="physdescFileInfo"></div>
+        <button class="btn-util orange" onclick="formatPhysdescs()">⚡ Format Descriptions</button>
+        <button class="btn-util orange" id="dlPhysdescBtn" style="display:none" onclick="downloadPhysdescResult()">📥 Download CSV</button>
+        <div class="util-preview" id="physdescPreview"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+let APP_PASSWORD = 'Pwd@0487';
+let uploadedMARC = null;
+let uploadedFileName = '';
+let processedRecords = [];
+let processedCSVData = [];
+
+function doLogin() {
+  const pwd = document.getElementById('loginPwd').value;
+  const err = document.getElementById('loginErr');
+  if (pwd === APP_PASSWORD) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    err.textContent = '';
+    document.getElementById('loginPwd').value = '';
+  } else {
+    err.textContent = '❌ Incorrect password. Please try again.';
+    document.getElementById('loginPwd').value = '';
+    document.getElementById('loginPwd').focus();
+  }
+}
+
+function doLogout() {
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginPwd').value = '';
+  document.getElementById('loginErr').textContent = '';
+}
+
+function doChangePwd() {
+  const cur = document.getElementById('curPwd').value;
+  const nw = document.getElementById('newPwd').value;
+  const cf = document.getElementById('confPwd').value;
+  const msg = document.getElementById('pwdMsg');
+  if (!cur || !nw || !cf) { msg.className='modal-msg error'; msg.textContent='❌ All fields are required.'; return; }
+  if (cur !== APP_PASSWORD) { msg.className='modal-msg error'; msg.textContent='❌ Current password is incorrect.'; return; }
+  if (nw.length < 4) { msg.className='modal-msg error'; msg.textContent='❌ New password must be at least 4 characters.'; return; }
+  if (nw !== cf) { msg.className='modal-msg error'; msg.textContent='❌ New passwords do not match.'; return; }
+  APP_PASSWORD = nw;
+  msg.className='modal-msg success'; msg.textContent='✅ Password changed successfully!';
+  document.getElementById('curPwd').value=''; document.getElementById('newPwd').value=''; document.getElementById('confPwd').value='';
+  setTimeout(() => { closeModal('changePwdModal'); msg.textContent=''; }, 1500);
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('show');
+  document.getElementById('pwdMsg').textContent='';
+  ['curPwd','newPwd','confPwd'].forEach(i => document.getElementById(i).value='');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+function switchPreviewTab(tab, btn) {
+  document.querySelectorAll('.prev-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('marcPreviewBox').style.display = tab==='marc' ? 'block' : 'none';
+  document.getElementById('excelPreviewBox').style.display = tab==='excel' ? 'block' : 'none';
+}
+
+function showAlert(msg, type='info') {
+  const bar = document.getElementById('alertBar');
+  bar.textContent = msg;
+  bar.className = 'alert-bar ' + type;
+  bar.style.display = 'block';
+  setTimeout(() => { bar.style.display='none'; }, 3500);
+}
+
+function handleDragOver(e) { e.preventDefault(); document.getElementById('uploadZone').classList.add('drag-over'); }
+function handleDragLeave(e) { document.getElementById('uploadZone').classList.remove('drag-over'); }
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) loadMARCFile(file);
+}
+function handleFileSelect(e) { const file = e.target.files[0]; if (file) loadMARCFile(file); }
+
+function loadMARCFile(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    uploadedMARC = e.target.result;
+    uploadedFileName = file.name;
+    const info = document.getElementById('fileInfo');
+    info.style.display='block';
+    info.textContent=`✅ File loaded: ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+    showAlert('✅ File uploaded successfully!', 'success');
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function updateCallNumSel(radio) {
+  document.querySelectorAll('.radio-item').forEach(r => r.classList.remove('selected'));
+  radio.closest('.radio-item').classList.add('selected');
+}
+
+function parseMRKFile(text) {
+  const lines = text.split('\n');
+  const records = [];
+  let current = [];
+  for (let line of lines) {
+    const trimmed = line.trimEnd();
+    if (trimmed === '' || trimmed === '\r') {
+      if (current.length > 0) { records.push(current); current = []; }
+    } else { current.push(trimmed); }
+  }
+  if (current.length > 0) records.push(current);
+  return records.map(lines => parseRecord(lines));
+}
+
+function parseRecord(lines) {
+  const fields = [];
+  for (let line of lines) {
+    if (!line.trim()) continue;
+    const match = line.match(/^=(\d{3}|LDR)\s+(.*)/);
+    if (!match) continue;
+    const tag = match[1];
+    const rest = match[2];
+    if (tag==='LDR' || ['001','003','005','007','008'].includes(tag)) {
+      fields.push({ tag, indicators:'  ', subfields:[{code:'',data:rest}], raw:rest, isFixed:true });
+      continue;
+    }
+    let indicators='\\\\', data=rest;
+    if (rest.length>=2 && (rest[2]==='$'||rest[2]===' '||rest[2]===undefined)) {
+      indicators=rest.substring(0,2); data=rest.substring(2);
+      if (data.startsWith(' ')) data=data.substring(1);
+    } else {
+      const di=rest.indexOf('$');
+      if (di>=0&&di<=3) { indicators=rest.substring(0,di).padEnd(2,'\\'); data=rest.substring(di); }
+      else { indicators='\\\\'; data=rest; }
+    }
+    const subfields=[];
+    if (!data.includes('$')) { subfields.push({code:'a',data:data.trim()}); }
+    else {
+      const parts=data.split('$').filter(p=>p.length>0);
+      for (let p of parts) { if (!p.length) continue; subfields.push({code:p[0],data:p.substring(1)}); }
+    }
+    fields.push({tag,indicators,subfields,isFixed:false});
+  }
+  return fields;
+}
+
+function getSubfield(record,tag,code) {
+  const fields=record.filter(f=>f.tag===tag);
+  for (let f of fields) {
+    if (code===null) return f.subfields.map(s=>s.data).join(' ');
+    const sf=f.subfields.find(s=>s.code===code);
+    if (sf) return sf.data;
+  }
+  return '';
+}
+
+function getAllSubfields(record,tag,code) {
+  const fields=record.filter(f=>f.tag===tag);
+  const results=[];
+  for (let f of fields) { results.push(...f.subfields.filter(s=>s.code===code).map(s=>s.data)); }
+  return results;
+}
+
+// FIX 1: barcode padding - force text format in Excel
+function padBarcode(bc) {
+  bc = bc.toString().trim().replace(/\s/g,'');
+  if (!bc) return '';
+  while (bc.length<8) bc='0'+bc;
+  return bc;
+}
+
+function getCallNumber(record,tag) {
+  if (tag==='082') return getSubfield(record,'082','a');
+  const a=getSubfield(record,tag,'a');
+  const b=getSubfield(record,tag,'b');
+  if (a&&b) return a+' '+b;
+  return a||b||'';
+}
+
+function buildRecordMRK(record,staticData,callNum,barcodes) {
+  const lines=[];
+  for (let f of record) { if (f.tag==='942'||f.tag==='952') continue; lines.push(formatField(f)); }
+  lines.push(`=942  \\\\$b${staticData.b942}$c${staticData.c942}`);
+  for (let bc of barcodes) {
+    lines.push(`=952  \\\\$p${padBarcode(bc)}$y${staticData.y952}$o${callNum}$a${staticData.a952}$b${staticData.b952}`);
+  }
+  return lines.join('\n');
+}
+
+function formatField(f) {
+  if (f.isFixed||f.tag==='LDR') return `=${f.tag}  ${f.subfields[0].data}`;
+  const ind=f.indicators||'\\\\';
+  const subs=f.subfields.map(s=>s.code?`$${s.code}${s.data}`:s.data).join('');
+  return `=${f.tag}  ${ind}${subs}`;
+}
+
+function getBarcodes(record) {
+  let barcodes=getAllSubfields(record,'952','p');
+  const b541=getAllSubfields(record,'541','e');
+  for (let bc of b541) { if (!barcodes.includes(bc)) barcodes.push(bc); }
+  if (barcodes.length===0) barcodes=[''];
+  return barcodes;
+}
+
+function checkDuplicate(r1,r2) {
+  const f020a=(getSubfield(r1,'020','a')||'').toLowerCase().trim();
+  const f020b=(getSubfield(r2,'020','a')||'').toLowerCase().trim();
+  const f245a1=(getSubfield(r1,'245','a')||'').toLowerCase().trim();
+  const f245b1=(getSubfield(r1,'245','b')||'').toLowerCase().trim();
+  const f245a2=(getSubfield(r2,'245','a')||'').toLowerCase().trim();
+  const f245b2=(getSubfield(r2,'245','b')||'').toLowerCase().trim();
+  const f250a1=(getSubfield(r1,'250','a')||'').toLowerCase().trim();
+  const f250a2=(getSubfield(r2,'250','a')||'').toLowerCase().trim();
+  const f260c1=(getSubfield(r1,'260','c')||'').toLowerCase().trim();
+  const f260c2=(getSubfield(r2,'260','c')||'').toLowerCase().trim();
+  const f300a1=(getSubfield(r1,'300','a')||'').toLowerCase().trim();
+  const f300a2=(getSubfield(r2,'300','a')||'').toLowerCase().trim();
+  if (f020a&&f020b&&f020a===f020b&&f245a1===f245a2&&f245b1===f245b2&&f250a1===f250a2&&f260c1===f260c2&&f300a1===f300a2) return true;
+  if (f245a1&&f245a1===f245a2&&f250a1===f250a2&&f260c1===f260c2) return true;
+  return false;
+}
+
+function processMARC() {
+  if (!uploadedMARC) { showAlert('⚠️ Please upload a MARC file first!','error'); return; }
+  const b942=document.getElementById('f942b').value.trim();
+  const c942=document.getElementById('f942c').value.trim();
+  const y952=document.getElementById('f952y').value.trim();
+  const a952=document.getElementById('f952a').value.trim();
+  const b952=document.getElementById('f952b').value.trim();
+  if (!b942||!c942||!y952||!a952||!b952) { showAlert('⚠️ Please fill all static data fields!','error'); return; }
+  const callNumTag=document.querySelector('input[name="callNum"]:checked').value;
+  const staticData={b942,c942,y952,a952,b952};
+  document.getElementById('processingOverlay').classList.add('show');
+  setTimeout(() => {
+    try {
+      const records=parseMRKFile(uploadedMARC);
+      const totalRecords=records.length;
+      let dupsFound=0,mergedCount=0,total952=0;
+      const kept=[]; const usedIdx=new Set();
+      for (let i=0;i<records.length;i++) {
+        if (usedIdx.has(i)) continue;
+        let baseRecord=records[i];
+        let allBarcodes=getBarcodes(baseRecord);
+        let dupCount=0;
+        for (let j=i+1;j<records.length;j++) {
+          if (usedIdx.has(j)) continue;
+          if (checkDuplicate(baseRecord,records[j])) {
+            dupsFound++; dupCount++; usedIdx.add(j);
+            const dupBarcodes=getBarcodes(records[j]);
+            for (let bc of dupBarcodes) { if (bc&&!allBarcodes.includes(bc)) allBarcodes.push(bc); }
+          }
+        }
+        if (dupCount>0) mergedCount++;
+        const callNum=getCallNumber(baseRecord,callNumTag);
+        total952+=allBarcodes.length;
+        kept.push({record:baseRecord,barcodes:allBarcodes,callNum});
+        usedIdx.add(i);
+      }
+      processedRecords=kept;
+      let marcOutput=''; processedCSVData=[];
+      const csvHeaders=['LDR','001','003','005','007','008','020a','022a','040a','041a','082a','050a','050b','060a','060b','090a','090b','100a','110a','111a','130a','240a','245a','245b','246a','250a','260a','260b','260c','300a','440a','490a','490v','500a','504a','505a','520a','600a','610a','650a','651a','700a','710a','856u','942b','942c','952p','952y','952o','952a','952b'];
+      for (let item of kept) {
+        marcOutput+=buildRecordMRK(item.record,staticData,item.callNum,item.barcodes)+'\n\n';
+        for (let bc of item.barcodes) {
+          const row={};
+          row['LDR']=item.record.find(f=>f.tag==='LDR')?.subfields[0]?.data||'';
+          ['001','003','005','007','008'].forEach(ft=>{const f=item.record.find(r=>r.tag===ft);row[ft]=f?f.subfields[0].data:'';});
+          const varTags={'020a':['020','a'],'022a':['022','a'],'040a':['040','a'],'041a':['041','a'],'082a':['082','a'],'050a':['050','a'],'050b':['050','b'],'060a':['060','a'],'060b':['060','b'],'090a':['090','a'],'090b':['090','b'],'100a':['100','a'],'110a':['110','a'],'111a':['111','a'],'130a':['130','a'],'240a':['240','a'],'245a':['245','a'],'245b':['245','b'],'246a':['246','a'],'250a':['250','a'],'260a':['260','a'],'260b':['260','b'],'260c':['260','c'],'300a':['300','a'],'440a':['440','a'],'490a':['490','a'],'490v':['490','v'],'500a':['500','a'],'504a':['504','a'],'505a':['505','a'],'520a':['520','a'],'600a':['600','a'],'610a':['610','a'],'650a':['650','a'],'651a':['651','a'],'700a':['700','a'],'710a':['710','a'],'856u':['856','u']};
+          for (let [key,[tag,code]] of Object.entries(varTags)) row[key]=getSubfield(item.record,tag,code);
+          row['942b']=staticData.b942; row['942c']=staticData.c942;
+          row['952p']=padBarcode(bc);
+          row['952y']=staticData.y952; row['952o']=item.callNum;
+          row['952a']=staticData.a952; row['952b']=staticData.b952;
+          processedCSVData.push(row);
+        }
+      }
+      document.getElementById('d-total').textContent=totalRecords;
+      document.getElementById('d-dups').textContent=dupsFound;
+      document.getElementById('d-merged').textContent=mergedCount;
+      document.getElementById('d-952').textContent=total952;
+      document.getElementById('dashboard').style.display='grid';
+      document.getElementById('downloadBtns').style.display='flex';
+      document.getElementById('previewSection').style.display='block';
+      renderMARCPreview(marcOutput);
+      renderCSVPreview(processedCSVData,csvHeaders);
+      document.getElementById('processingOverlay').classList.remove('show');
+      showAlert(`✅ Processing complete! ${kept.length} records processed.`,'success');
+    } catch(err) {
+      document.getElementById('processingOverlay').classList.remove('show');
+      showAlert('❌ Error: '+err.message,'error');
+    }
+  },100);
+}
+
+function renderMARCPreview(marcText) {
+  const box=document.getElementById('marcPreviewBox');
+  const lines=marcText.split('\n').slice(0,200);
+  box.innerHTML=lines.map(line=>{
+    if (!line.trim()) return '<div class="marc-line">&nbsp;</div>';
+    const m=line.match(/^(=[A-Z0-9]{3})\s+(.*)/);
+    if (m) {
+      const rest=m[2].replace(/\$([a-z0-9])/g,'<span class="marc-sub">$$$1</span>');
+      return `<div class="marc-line"><span class="marc-tag">${m[1]}</span>  ${rest}</div>`;
+    }
+    return `<div class="marc-line">${line}</div>`;
+  }).join('');
+}
+
+function renderCSVPreview(data,headers) {
+  if (!data.length) return;
+  const box=document.getElementById('excelPreviewBox');
+  const previewData=data.slice(0,50);
+  const usedHeaders=headers.filter(h=>previewData.some(r=>r[h]));
+  let html='<div class="csv-table-wrap"><table class="csv-table"><thead><tr>';
+  for (let h of usedHeaders) html+=`<th>${h}</th>`;
+  html+='</tr></thead><tbody>';
+  for (let row of previewData) {
+    html+='<tr>';
+    for (let h of usedHeaders) html+=`<td>${escHtml(row[h]||'')}</td>`;
+    html+='</tr>';
+  }
+  html+='</tbody></table></div>';
+  box.innerHTML=html;
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function downloadMARC() {
+  if (!processedRecords.length) { showAlert('⚠️ No data!','error'); return; }
+  const b942=document.getElementById('f942b').value.trim();
+  const c942=document.getElementById('f942c').value.trim();
+  const y952=document.getElementById('f952y').value.trim();
+  const a952=document.getElementById('f952a').value.trim();
+  const b952=document.getElementById('f952b').value.trim();
+  const staticData={b942,c942,y952,a952,b952};
+  let marcOutput='';
+  for (let item of processedRecords) marcOutput+=buildRecordMRK(item.record,staticData,item.callNum,item.barcodes)+'\n\n';
+  const blob=new Blob([marcOutput],{type:'text/plain;charset=utf-8'});
+  downloadBlob(blob,uploadedFileName.replace(/\.(mrc|mrk|txt)$/i,'')+'_koha_compatible.mrk');
+  showAlert('📥 MARC file downloaded!','success');
+}
+
+// FIX 1: Download CSV with barcodes as TEXT (leading zeros preserved)
+function downloadCSV() {
+  if (!processedCSVData.length) { showAlert('⚠️ No data!','error'); return; }
+  const headers = Object.keys(processedCSVData[0]);
+  let csv = headers.join(',') + '\n';
+  for (let row of processedCSVData) {
+    csv += headers.map(h => {
+      const val = row[h] || '';
+      // Force text format for barcode column so Excel keeps leading zeros
+      if (h === '952p') return `="${val}"`;
+      return `"${val.replace(/"/g,'""')}"`;
+    }).join(',') + '\n';
+  }
+  const blob = new Blob(['\uFEFF' + csv], {type:'text/csv;charset=utf-8'});
+  downloadBlob(blob, uploadedFileName.replace(/\.(mrc|mrk|txt)$/i,'')+'_koha_data.csv');
+  showAlert('📊 CSV file downloaded!','success');
+}
+
+function downloadBlob(blob,filename) {
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+// Universal file reader
+function readFileAsLines(file, callback) {
+  const ext=file.name.split('.').pop().toLowerCase();
+  if (ext==='xlsx'||ext==='xls') {
+    const reader=new FileReader();
+    reader.onload=function(ev) {
+      try {
+        const data=new Uint8Array(ev.target.result);
+        const wb=XLSX.read(data,{type:'array'});
+        const sheet=wb.Sheets[wb.SheetNames[0]];
+        const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
+        const lines=rows.map(row=>row[0]!==undefined?String(row[0]).trim():'').filter(l=>l);
+        callback(lines);
+      } catch(err) { showAlert('❌ Error reading Excel: '+err.message,'error'); }
+    };
+    reader.readAsArrayBuffer(file);
+  } else {
+    const reader=new FileReader();
+    reader.onload=function(ev) {
+      const lines=ev.target.result.split('\n').map(l=>l.trim()).filter(l=>l);
+      callback(lines);
+    };
+    reader.readAsText(file,'utf-8');
+  }
+}
+
+// ===== BARCODE UTILITY =====
+let barcodeData=[];
+
+function loadBarcodeFile(e) {
+  const file=e.target.files[0]; if (!file) return;
+  readFileAsLines(file,function(lines) {
+    barcodeData=lines;
+    const info=document.getElementById('barcodeFileInfo');
+    info.style.display='block';
+    info.textContent=`✅ ${file.name} — ${lines.length} barcodes loaded`;
+  });
+}
+
+function convertBarcodes() {
+  if (!barcodeData.length) { showAlert('⚠️ Upload a barcode file first!','error'); return; }
+  const results=barcodeData.map(bc=>{
+    const h=bc.toLowerCase().trim();
+    if (h==='barcode'||h==='barcodes') return {original:bc,converted:null};
+    return {original:bc.trim(),converted:padBarcode(bc)};
+  }).filter(r=>r.converted!==null);
+
+  const preview=document.getElementById('barcodePreview');
+  preview.style.display='block';
+  preview.innerHTML=results.slice(0,100).map(r=>
+    `<div><span style="color:var(--text-secondary)">${r.original}</span> → <span style="color:var(--accent-cyan)">952$p &nbsp;${r.converted}</span></div>`
+  ).join('');
+  document.getElementById('dlBarcodeBtn').style.display='block';
+  window._barcodeResults=results;
+  showAlert(`✅ ${results.length} barcodes converted!`,'success');
+}
+
+// FIX 1: Barcode CSV uses ="00012345" format so Excel preserves leading zeros
+function downloadBarcodeResult() {
+  if (!window._barcodeResults) return;
+  let csv = '952$p\n';
+  csv += window._barcodeResults.map(r => `="${r.converted}"`).join('\n');
+  downloadBlob(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'barcodes_8digit.csv');
+  showAlert('📥 Barcode CSV downloaded with leading zeros preserved!','success');
+}
+
+// ===== CALL NUMBER UTILITY =====
+let callnumData=[];
+
+function loadCallnumFile(e) {
+  const file=e.target.files[0]; if (!file) return;
+  readFileAsLines(file,function(lines) {
+    callnumData=lines;
+    const info=document.getElementById('callnumFileInfo');
+    info.style.display='block';
+    info.textContent=`✅ ${file.name} — ${lines.length} rows loaded`;
+  });
+}
+
+function mergeCallNumbers() {
+  if (!callnumData.length) { showAlert('⚠️ Upload a call number file first!','error'); return; }
+  const tagType=document.getElementById('callnumTagType').value;
+  const results=[];
+  for (let line of callnumData) {
+    const skip=line.toLowerCase();
+    if (['a_field','a field','call_number','callnumber','field_a'].includes(skip.split(',')[0])) continue;
+    const parts=line.split(',').map(p=>p.trim().replace(/^"|"$/g,''));
+    let merged='';
+    if (tagType==='082') { merged=parts[0]||''; }
+    else { const a=parts[0]||'',b=parts[1]||''; merged=b?a+' '+b:a; }
+    results.push({original:line,merged:merged.trim()});
+  }
+  const preview=document.getElementById('callnumPreview');
+  preview.style.display='block';
+  preview.innerHTML=results.slice(0,100).map(r=>
+    `<div><span style="color:var(--text-secondary)">${escHtml(r.original)}</span> → <span style="color:var(--accent-gold)">952$o${escHtml(r.merged)}</span></div>`
+  ).join('');
+  document.getElementById('dlCallnumBtn').style.display='block';
+  window._callnumResults=results;
+  showAlert(`✅ ${results.length} call numbers merged!`,'success');
+}
+
+function downloadCallnumResult() {
+  if (!window._callnumResults) return;
+  let csv='952$o\n';
+  csv+=window._callnumResults.map(r=>`"${r.merged.replace(/"/g,'""')}"`).join('\n');
+  downloadBlob(new Blob([csv],{type:'text/csv'}),'callnumbers_merged.csv');
+}
+
+// ===== EDITION UTILITY =====
+let editionData=[];
+
+function loadEditionFile(e) {
+  const file=e.target.files[0]; if (!file) return;
+  readFileAsLines(file,function(lines) {
+    editionData=lines;
+    const info=document.getElementById('editionFileInfo');
+    info.style.display='block';
+    info.textContent=`✅ ${file.name} — ${lines.length} editions loaded`;
+  });
+}
+
+const wordToNum={'first':1,'second':2,'third':3,'fourth':4,'fifth':5,'sixth':6,'seventh':7,'eighth':8,'ninth':9,'tenth':10,'eleventh':11,'twelfth':12,'thirteenth':13,'fourteenth':14,'fifteenth':15,'sixteenth':16,'seventeenth':17,'eighteenth':18,'nineteenth':19,'twentieth':20,'twenty':20,'thirtieth':30,'fortieth':40,'fiftieth':50,'sixtieth':60,'seventieth':70,'eightieth':80,'ninetieth':90,'hundredth':100,'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10,'forty':40,'fifty':50,'thirty':30,'sixty':60,'seventy':70,'eighty':80,'ninety':90};
+
+function numSuffix(n) {
+  const s=['th','st','nd','rd'];
+  const v=n%100;
+  return n+(s[(v-20)%10]||s[v]||s[0]);
+}
+
+function wordEditionToNum(word) {
+  word=word.toLowerCase().trim();
+  if (wordToNum[word]!==undefined) return wordToNum[word];
+  const parts=word.split(/[-\s]+/);
+  if (parts.length===2) { const a=wordToNum[parts[0]],b=wordToNum[parts[1]]; if (a!==undefined&&b!==undefined) return a+b; }
+  return null;
+}
+
+function formatEdition(raw) {
+  if (!raw||!raw.trim()) return raw;
+  let s=raw.trim();
+  let intl=false;
+  const intlMatch=s.match(/^international\s+(.*)/i);
+  if (intlMatch) { intl=true; s=intlMatch[1].trim(); }
+  let revised=false;
+  const revMatch=s.match(/^(.*?)\s*revised\s*(.*)/i);
+  if (revMatch) { revised=true; s=(revMatch[1]+' '+revMatch[2]).trim(); }
+  let num=null;
+  const digitOrd=s.match(/^(\d+)(st|nd|rd|th)?\s*(edition|ed\.?)?/i);
+  if (digitOrd) { num=parseInt(digitOrd[1]); }
+  else {
+    const wordMatch=s.match(/^([a-z][a-z\s-]+?)\s+(edition|ed\.?)/i);
+    if (wordMatch) num=wordEditionToNum(wordMatch[1]);
+    else num=wordEditionToNum(s.replace(/\s*(edition|ed\.?)\s*/i,'').trim());
+  }
+  let result='';
+  if (num!==null) {
+    result=revised?numSuffix(num)+' rev. ed.':numSuffix(num)+' ed.';
+  } else {
+    result=s.replace(/\beditions?\b/gi,'ed.').replace(/\bed\.?\b(?!\.)/gi,'ed.').trim();
+    result=result.replace(/\.\.+/g,'.');
+    if (revised) result=result.replace(/\brev\.?\s*ed\.?/i,'rev. ed.').replace(/\bed\.?$/i,'rev. ed.');
+    result=result.replace(/\.\.+/g,'.');
+  }
+  if (intl) result='international '+result;
+  result=result.replace(/\.\.+/g,'.');
+  return result;
+}
+
+function formatEditions() {
+  if (!editionData.length) { showAlert('⚠️ Upload an edition file first!','error'); return; }
+  const results=editionData.map(line=>{
+    const skip=line.toLowerCase();
+    if (['edition','editions','250a','250$a'].includes(skip)) return {original:line,formatted:line};
+    return {original:line,formatted:formatEdition(line)};
+  });
+  const preview=document.getElementById('editionPreview');
+  preview.style.display='block';
+  preview.innerHTML=results.slice(0,100).map(r=>
+    `<div><span style="color:var(--text-secondary)">${escHtml(r.original)}</span> → <span style="color:var(--accent-purple)">${escHtml(r.formatted)}</span></div>`
+  ).join('');
+  document.getElementById('dlEditionBtn').style.display='block';
+  window._editionResults=results;
+  showAlert(`✅ ${results.length} editions formatted!`,'success');
+}
+
+function downloadEditionResult() {
+  if (!window._editionResults) return;
+  let csv='250$a\n';
+  csv+=window._editionResults.map(r=>`"${r.formatted.replace(/"/g,'""')}"`).join('\n');
+  downloadBlob(new Blob([csv],{type:'text/csv'}),'editions_formatted.csv');
+}
+
+// ===== PHYSICAL DESCRIPTION UTILITY =====
+// FIX 2: Clean output — no stray quotes, correct format: xxvii, 734 p. :
+let physdescData=[];
+
+function loadPhysdescFile(e) {
+  const file=e.target.files[0]; if (!file) return;
+  readFileAsLines(file,function(lines) {
+    physdescData=lines;
+    const info=document.getElementById('physdescFileInfo');
+    info.style.display='block';
+    info.textContent=`✅ ${file.name} — ${lines.length} entries loaded`;
+  });
+}
+
+function formatPhysdesc(raw) {
+  if (!raw||!raw.trim()) return raw;
+  // Strip surrounding quotes that may come from CSV
+  let s = raw.trim().replace(/^["']|["']$/g, '');
+
+  const lower = s.toLowerCase();
+  if (['300$a','300a','physical description','physdesc','description'].includes(lower)) return s;
+
+  // Normalize text variants
+  s = s.replace(/\bpages\b/gi,'p.').replace(/\bpage\b/gi,'p.').replace(/\bpgs\b/gi,'p.').replace(/\bpg\b/gi,'p.').replace(/\bpp\./gi,'p.');
+
+  // Strip any trailing punctuation (periods, colons, spaces) — we'll add back
+  s = s.replace(/[\s.:,;]+$/, '').trim();
+
+  // Volume pattern: "3 v." or "v. 3"
+  if (/\bv\.\s*\d+|\d+\s*v\./i.test(s)) {
+    return s + ' :';
+  }
+
+  // Try to match: optional roman numeral prefix + comma + main pages
+  // e.g. "xxvii, 734" or "xvi, 235 p" or "235 p" or "235"
+  const fullMatch = s.match(/^([xivlcdmXIVLCDM]+(?:\s*,\s*))(\d+)(?:\s*p\.?)?$/i);
+  if (fullMatch) {
+    const aux = fullMatch[1].trim().replace(/,\s*$/, '');
+    const pages = fullMatch[2];
+    return `${aux}, ${pages} p. :`;
+  }
+
+  // Just digits possibly with p
+  const simpleMatch = s.match(/^(\d+)(?:\s*p\.?)?$/i);
+  if (simpleMatch) {
+    return `${simpleMatch[1]} p. :`;
+  }
+
+  // Already has auxiliary + pages like "xxvii, 734 p"
+  const mixedMatch = s.match(/^([a-z]+(?:\s*,\s*)?)?(\d+)\s*p\.?/i);
+  if (mixedMatch) {
+    const aux = mixedMatch[1] ? mixedMatch[1].trim().replace(/,\s*$/,'').trim() : null;
+    const pages = mixedMatch[2];
+    return aux ? `${aux}, ${pages} p. :` : `${pages} p. :`;
+  }
+
+  // Ends with p. already
+  if (/\bp\.?\s*$/i.test(s)) {
+    s = s.replace(/\bp\.?\s*$/i, 'p.');
+    return s + ' :';
+  }
+
+  return s + ' :';
+}
+
+function formatPhysdescs() {
+  if (!physdescData.length) { showAlert('⚠️ Upload a Physical Description file first!','error'); return; }
+  const results=physdescData.map(line=>{
+    const skip=line.trim().replace(/^["']|["']$/g,'').toLowerCase();
+    if (['300$a','300a','physical description','physdesc','description'].includes(skip)) return {original:line,formatted:line};
+    return {original:line,formatted:formatPhysdesc(line)};
+  });
+  const preview=document.getElementById('physdescPreview');
+  preview.style.display='block';
+  preview.innerHTML=results.slice(0,100).map(r=>
+    `<div><span style="color:var(--text-secondary)">${escHtml(r.original)}</span> → <span style="color:var(--accent-orange)">${escHtml(r.formatted)}</span></div>`
+  ).join('');
+  document.getElementById('dlPhysdescBtn').style.display='block';
+  window._physdescResults=results;
+  showAlert(`✅ ${results.length} descriptions formatted!`,'success');
+}
+
+// FIX 2: Physical desc CSV output — no stray quotes in cell values
+function downloadPhysdescResult() {
+  if (!window._physdescResults) return;
+  let csv='300$a\n';
+  csv+=window._physdescResults.map(r=>{
+    // Clean value: remove any surrounding quotes before wrapping
+    const val=r.formatted.replace(/^["']|["']$/g,'').replace(/"/g,'""');
+    return `"${val}"`;
+  }).join('\n');
+  downloadBlob(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'physical_desc_formatted.csv');
+}
+
+document.addEventListener('keydown',function(e){
+  if (e.key==='Escape') document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('show'));
+});
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+  overlay.addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});
+});
+</script>
+</body>
+</html>
